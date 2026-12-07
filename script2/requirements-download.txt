@@ -1,0 +1,2 @@
+# Optional: only needed for authenticated Kaggle downloads.
+kaggle

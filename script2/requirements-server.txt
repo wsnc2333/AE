@@ -1,0 +1,7 @@
+# Install CUDA-compatible torch and torchvision separately using the server's environment.
+# This file deliberately does not replace an existing GPU-enabled PyTorch installation.
+numpy>=1.24
+Pillow>=9.1
+matplotlib>=3.7
+tensorboard>=2.12
+tqdm>=4.65

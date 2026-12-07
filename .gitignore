@@ -1,0 +1,57 @@
+# Python / environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Datasets, downloaded archives, model weights and generated results
+/data/
+/datasets/
+/downloads/
+/checkpoints/
+/figures/
+/runs/
+/logs/
+/output/
+/报告所需/
+/script2/models/
+*.pt
+*.pth
+*.pth.tar
+*.t7
+*.ckpt
+*.npz
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.part
+*.tmp
+*.log
+events.out.tfevents.*
+
+# Recreated at the pinned revision by script2/server.py setup-code.
+# Avoid accidentally committing an embedded Git repository as a gitlink.
+/pytorch-AdaIN/
+
+# Credentials (keep example configuration files)
+.env
+.env.*
+!.env.example
+.kaggle/
+kaggle.json
+access_token
+
+# script/ and script2/ source files, scripts and requirements are intentionally kept.
