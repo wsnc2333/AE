@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_ROOT="${DATA_ROOT:-$ROOT/data/adain}"
-PYTHON_BIN="${PYTHON_BIN:-python}"
+source "$ROOT/script2/server_python.sh"
 cd "$ROOT"
 "$PYTHON_BIN" "$ROOT/script2/server.py" check --data-root "$DATA_ROOT"
 exec "$PYTHON_BIN" -u "$ROOT/script2/train_adain.py" \

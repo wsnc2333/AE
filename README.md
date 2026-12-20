@@ -10,7 +10,7 @@ Python 缓存、虚拟环境、编辑器配置和 Kaggle 凭据由 `.gitignore` 
 数据应放在 `data/`、`datasets/` 或仓库外的数据盘。
 
 `pytorch-AdaIN/` 是独立克隆的上游仓库，不作为嵌套 Git 仓库提交。
-服务器执行 `python script2/server.py setup-code` 后，会恢复指定版本：
+服务器执行 `python3 script2/server.py setup-code` 后，会恢复指定版本：
 `47950d0e6656a95a80a4b105c4c0f58d38ef785c`。
 上游：https://github.com/naoto0804/pytorch-AdaIN
 无需手动复制它，也不要删除它的 `.git` 目录。
@@ -20,6 +20,9 @@ Python 缓存、虚拟环境、编辑器配置和 Kaggle 凭据由 `.gitignore` 
 克隆本项目、进入项目根目录并激活服务器已有的 Python 环境。
 需要 Python 3.10+、NVIDIA GPU，以及相互匹配的 GPU 版 PyTorch / torchvision。
 优先使用服务器平台预装的 PyTorch 环境。
+所有服务器脚本优先使用显式指定的 `PYTHON_BIN`，其次检查已激活的虚拟环境，再依次查找
+`python3` 和 `python`。只有 `python3` 命令的 Ubuntu 也可以直接运行。
+若要指定解释器，可先执行 `export PYTHON_BIN=/实际环境路径/bin/python`。
 以下脚本安装辅助依赖、恢复上游代码，并检查环境；不会替换 torch / torchvision，也不会训练。
 
 ```bash
@@ -54,7 +57,7 @@ bash script2/download_server.sh wikiart --data-root "$DATA_ROOT" --archive /data
 或者安装 Kaggle 客户端、按其提示配置自己的认证，再运行：
 
 ```bash
-python -m pip install -r script2/requirements-download.txt
+"${PYTHON_BIN:-python3}" -m pip install -r script2/requirements-download.txt
 bash script2/download_server.sh wikiart --data-root "$DATA_ROOT"
 ```
 
