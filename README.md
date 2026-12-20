@@ -17,19 +17,29 @@ Python 缓存、虚拟环境、编辑器配置和 Kaggle 凭据由 `.gitignore` 
 
 ## Linux 服务器准备
 
-克隆本项目、进入项目根目录并激活服务器已有的 Python 环境。
-需要 Python 3.10+、NVIDIA GPU，以及相互匹配的 GPU 版 PyTorch / torchvision。
-优先使用服务器平台预装的 PyTorch 环境。
-所有服务器脚本优先使用显式指定的 `PYTHON_BIN`，其次检查已激活的虚拟环境，再依次查找
-`python3` 和 `python`。只有 `python3` 命令的 Ubuntu 也可以直接运行。
-若要指定解释器，可先执行 `export PYTHON_BIN=/实际环境路径/bin/python`。
-以下脚本安装辅助依赖、恢复上游代码，并检查环境；不会替换 torch / torchvision，也不会训练。
+进入项目根目录，在分配到 NVIDIA GPU 的节点上运行初始化。需要 Python 3.10+ 和 Git。
+脚本会在项目内创建或复用 `.venv`，不依赖系统 pip，也不需要 sudo。
+若系统缺少 venv 或 ensurepip，脚本会从 PyPA 下载对应 Python 版本的 virtualenv.pyz 来创建环境。
+首次安装依赖和 GPU 版 PyTorch 可能要下载数 GB 文件，请预留磁盘空间。
 
 ```bash
 bash script2/setup_server.sh
-# 或只检查环境：
+# 如需在当前终端直接使用 python、pip 或 tensorboard，执行下一行
+source .venv/bin/activate
+# 单独复查环境
 bash script2/check_server.sh --env-only
 ```
+
+自检、下载、训练脚本会自动使用项目的 `.venv`，重新登录后也无需手动激活。
+显式设置的 `PYTHON_BIN` 优先级最高。若之前导出过该变量，请先 `unset PYTHON_BIN`。
+要指定创建环境所用的基础解释器，可只对初始化命令设置
+`PYTHON_BIN=/path/to/python3 bash script2/setup_server.sh`。
+
+脚本在虚拟环境内使用 uv 自动选择 PyTorch 与 torchvision 的安装源，已有可导入的
+CUDA 版会保留。自动检测不到 GPU 时可能装到 CPU 版，最终 CUDA 自检将提示失败。
+请检查 `nvidia-smi` 和 GPU 分配后重新运行初始化。若需指定后端，可用
+`UV_TORCH_BACKEND=cu126 bash script2/setup_server.sh`，其中 cu126 仅为示例。
+初始化还会恢复指定版本的 AdaIN 代码，不会下载训练数据或启动训练。
 
 自检涵盖依赖版本、CUDA 可用性、显存、GPU 前向/反向运算、torchvision 原生算子和 TensorBoard。
 失败会返回非零退出码；若 CUDA 不可用，先解决服务器驱动或 PyTorch 安装问题。
@@ -57,7 +67,7 @@ bash script2/download_server.sh wikiart --data-root "$DATA_ROOT" --archive /data
 或者安装 Kaggle 客户端、按其提示配置自己的认证，再运行：
 
 ```bash
-"${PYTHON_BIN:-python3}" -m pip install -r script2/requirements-download.txt
+.venv/bin/python -m pip install -r script2/requirements-download.txt
 bash script2/download_server.sh wikiart --data-root "$DATA_ROOT"
 ```
 
@@ -109,7 +119,7 @@ bash script2/train_server.sh
 完成后 `figures/stages_comparison.png` 包含输入图和四个训练阶段的结果。
 
 ```bash
-tensorboard --logdir runs --host 127.0.0.1 --port 6006
+.venv/bin/tensorboard --logdir runs --host 127.0.0.1 --port 6006
 # 自己的电脑另开终端，用实际服务器地址建立隧道：
 ssh -L 6006:127.0.0.1:6006 user@server
 # 本机浏览器打开 http://127.0.0.1:6006
