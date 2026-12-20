@@ -41,6 +41,20 @@ CUDA 版会保留。自动检测不到 GPU 时可能装到 CPU 版，最终 CUDA
 `UV_TORCH_BACKEND=cu126 bash script2/setup_server.sh`，其中 cu126 仅为示例。
 初始化还会恢复指定版本的 AdaIN 代码，不会下载训练数据或启动训练。
 
+如果安装 NVIDIA 依赖时出现 `files.pythonhosted.org` 超时，在原目录直接重跑。
+以下命令仅为本次安装指定 PyPI 镜像，保留原有虚拟环境和缓存。
+GPU 版 torch 和 torchvision 仍由 uv 按驱动选择安装源。
+
+```bash
+PYPI_MIRROR=https://mirrors.aliyun.com/pypi/simple/ bash script2/setup_server.sh
+# 备用镜像
+PYPI_MIRROR=https://mirrors.cloud.tencent.com/pypi/simple/ bash script2/setup_server.sh
+```
+
+默认同时下载 2 个包，uv 读取超时为 300 秒。慢速网络可在命令前加
+`UV_CONCURRENT_DOWNLOADS=1 UV_HTTP_TIMEOUT=600`。已缓存的完整包可复用，
+中断的单个文件可能需要重新下载。
+
 自检涵盖依赖版本、CUDA 可用性、显存、GPU 前向/反向运算、torchvision 原生算子和 TensorBoard。
 失败会返回非零退出码；若 CUDA 不可用，先解决服务器驱动或 PyTorch 安装问题。
 
